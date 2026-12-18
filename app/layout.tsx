@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { baseUrl } from "@/app/sitemap";
 import { Navbar } from "@/components/navbar";
 import Footer from "@/components/footer";
+import { profile } from "@/content/profile";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,20 +17,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const defaultTitle = `${profile.name}, ${profile.title}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "Azhar Rahadian",
-    template: "%s | Azhar Rahadian",
+    default: defaultTitle,
+    template: `%s | ${profile.name}`,
   },
-  description: "Azhar Rahadian's Portfolio",
+  description: profile.metaDescription,
+  authors: [{ name: profile.name, url: baseUrl }],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Azhar Rahadian",
-    description: "Azhar Rahadian's Portfolio",
+    title: defaultTitle,
+    description: profile.metaDescription,
     url: baseUrl,
-    siteName: "Azhar Rahadian",
+    siteName: profile.name,
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: defaultTitle,
+    description: profile.metaDescription,
   },
   robots: {
     index: true,
@@ -60,11 +70,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <main className="max-w-3xl mx-4 mt-8 lg:mx-auto">
+          <div className="mx-4 mt-8 max-w-3xl lg:mx-auto">
             <Navbar />
-            {children}
+            <main>{children}</main>
             <Footer />
-          </main>
+          </div>
         </ThemeProvider>
       </body>
     </html>

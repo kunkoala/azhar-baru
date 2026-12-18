@@ -1,48 +1,77 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ModeToggle } from "./mode-toggle";
 
-const navItems = {
-  "/": {
-    name: "home",
-  },
-  "/projects": {
-    name: "projects",
-  },
-  "/blog": {
-    name: "blog",
-  },
-  "/music": {
-    name: "music",
-  },
-  "https://www.linkedin.com/in/azharfr": {
-    name: "linkedin",
-  },
-};
+const primaryNav = [
+  { href: "/", name: "home" },
+  { href: "/projects", name: "projects" },
+  { href: "/experience", name: "experience" },
+  { href: "/contact", name: "contact" },
+];
+
+const secondaryNav = [
+  { href: "/blog", name: "blog" },
+  { href: "/music", name: "music" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function NavLink({
+  href,
+  name,
+  muted = false,
+}: {
+  href: string;
+  name: string;
+  muted?: boolean;
+}) {
+  const pathname = usePathname();
+  const active = isActive(pathname, href);
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`px-2 py-1 transition-colors hover:text-neutral-800 dark:hover:text-neutral-200 ${
+        active
+          ? "text-foreground underline underline-offset-8"
+          : muted
+            ? "text-muted-foreground"
+            : "text-neutral-600 dark:text-neutral-400"
+      }`}
+    >
+      {name}
+    </Link>
+  );
+}
 
 export function Navbar() {
   return (
-    <main className="-ml-[8px] mb-16 tracking-tight">
-      <div className="lg:sticky lg:top-20">
-        <nav
-          className="flex flex-row items-start justify-between relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
-          id="nav"
-        >
-          <div className="flex flex-row space-x-0 pr-10">
-            {Object.entries(navItems).map(([path, { name }]) => {
-              return (
-                <Link
-                  key={path}
-                  href={path}
-                  className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
-                >
-                  {name}
-                </Link>
-              );
-            })}
-          </div>
-          <ModeToggle />
-        </nav>
-      </div>
-    </main>
+    <header className="-ml-2 mb-16 tracking-tight">
+      <nav
+        aria-label="Main"
+        className="flex flex-row items-start justify-between gap-2"
+      >
+        <ul className="flex flex-wrap items-center">
+          {primaryNav.map((item) => (
+            <li key={item.href}>
+              <NavLink {...item} />
+            </li>
+          ))}
+          <li aria-hidden="true" className="mx-1 text-neutral-400">
+            /
+          </li>
+          {secondaryNav.map((item) => (
+            <li key={item.href}>
+              <NavLink {...item} muted />
+            </li>
+          ))}
+        </ul>
+        <ModeToggle />
+      </nav>
+    </header>
   );
 }
